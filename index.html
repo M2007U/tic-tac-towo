@@ -119,7 +119,7 @@
 
         .settingsBox
         {
-            height:680px;
+            
             width:550px;
             overflow: hidden;
             white-space: nowrap;
@@ -186,8 +186,23 @@
     </style>
 </head>
 <body  style="font-family:Calibri, Consolas, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif;background-color: black;color:white">
-    <div class="centerContainer" id="MainBoard">
-        
+    <div class="centerContainer">
+        <div id="MainBoard"></div>
+        <div style="height:100px"></div>
+        <div class="centerRow" style="font-size: 64px;" id="StatusBoard"></div>
+        <div style="height:100px"></div>
+        <div class="centerRow">
+            <div class="settingsBox">
+                <b style="font-size: 25px;">Settings</b><br><br>
+                Players <br><textarea id="field_Players">🍎;rgba(255,192,0,0.5)
+😺;rgba(0,255,255,0.5)</textarea><br><br>
+                Board width <input type="number" id="field_BoardW" value="3"><br>
+                Board height <input type="number" id="field_BoardH" value="3"><br>
+                Winning Length <input type="number" id="field_WinLen" value="3"><br>
+                Cell Ocupation Duration <input type="number" id="field_LifeTime" value="6"><br>
+                <div class="button_long" onclick="POwO_ConfigSettings()">Config</div>
+            </div>
+        </div>
     </div>
 
 <script>
@@ -201,45 +216,51 @@ class COwOLL
         this.color = InColor
     }
 
-    classToHtmlDOM() {
-    const Newdiv = document.createElement("div");
-    Newdiv.className = "rectangle";
-    Newdiv.style.backgroundColor = this.color;
+    classToHtmlDOM()
+    {
+        const Newdiv = document.createElement("div");
+        Newdiv.className = "rectangle";
+        Newdiv.style.backgroundColor = this.color;
 
-    // ensure children stack
-    Newdiv.style.display = "flex";
-    Newdiv.style.flexDirection = "column";
-    Newdiv.style.justifyContent = "center";
-    Newdiv.style.alignItems = "center";
+        // ensure children stack
+        Newdiv.style.display = "flex";
+        Newdiv.style.flexDirection = "column";
+        Newdiv.style.justifyContent = "center";
+        Newdiv.style.alignItems = "center";
 
-    const NewLabel = document.createElement("div");
-    NewLabel.textContent = this.label;
-    NewLabel.style.fontSize = "40px";
+        const NewLabel = document.createElement("div");
+        NewLabel.textContent = this.label;
+        NewLabel.style.fontSize = "40px";
 
-    const NewLifeTime = document.createElement("div");
-    NewLifeTime.textContent = this.lifeTime;
-    NewLifeTime.style.fontSize = "20px";
+        const NewLifeTime = document.createElement("div");
+        NewLifeTime.textContent = this.lifeTime;
+        NewLifeTime.style.fontSize = "20px";
 
-    Newdiv.appendChild(NewLabel);
-    Newdiv.appendChild(NewLifeTime);
-    return Newdiv;
-}
+        Newdiv.appendChild(NewLabel);
+        Newdiv.appendChild(NewLifeTime);
+        return Newdiv;
+    }
 }
 
 
 var GLOBAL_CellArray = []
-var GLOBAL_CellLifeTime = 12
-var GLOBAL_BoardW = 6
-var GLOBAL_BoardH = 6
+var GLOBAL_CellLifeTime = 9
+var GLOBAL_BoardW = 5
+var GLOBAL_BoardH = 5
 var GLOBAL_TurnCurrentIndex = 0
 var GLOBAL_TurnArray = [ 
-    new COwOLL("🍎",-1,"rgba(255,192,0,1)") ,
-    new COwOLL("😺",-1,"rgba(0,255,255,1)") ,
-    new COwOLL("🖊️",-1,"rgba(255,0,255,1)")
+    new COwOLL("🍎","","rgba(255,192,0,0.5)") ,
+    new COwOLL("😺","","rgba(0,255,255,0.5)")
 ]
 var GLOBAL_WinLength = 3
 
 const MainBoard = POwO_docgetel("MainBoard")
+const StatusBoard = POwO_docgetel("StatusBoard")
+const field_Players = POwO_docgetel("field_Players")
+const field_BoardW = POwO_docgetel("field_BoardW")
+const field_BoardH = POwO_docgetel("field_BoardH")
+const field_WinLen = POwO_docgetel("field_WinLen")
+const field_LifeTime = POwO_docgetel("field_LifeTime")
 
 function POwO_docgetel(InString)
 {
@@ -250,7 +271,6 @@ function POwO_OnCellClick(InX, InY)
 {
     console.log( GLOBAL_TurnCurrentIndex + ":" + InX.toString() + "," + InY.toString())
 
-    
     for(let i = 0 ; i < GLOBAL_CellArray.length ; i ++)
     {
         //all cell decay
@@ -267,25 +287,30 @@ function POwO_OnCellClick(InX, InY)
 
     //label selected cell
     let selectedCell = GLOBAL_CellArray[ InY * GLOBAL_BoardW + InX ]
-    let currentTurnCell = GLOBAL_TurnArray[ GLOBAL_TurnCurrentIndex ] 
-    selectedCell.label = currentTurnCell.label
-    selectedCell.lifeTime = GLOBAL_CellLifeTime
-    selectedCell.color = currentTurnCell.color
 
-    //switch turns
-    GLOBAL_TurnCurrentIndex = (GLOBAL_TurnCurrentIndex+1) % GLOBAL_TurnArray.length
+    if (selectedCell.label === "")
+    {
+        let currentTurnCell = GLOBAL_TurnArray[ GLOBAL_TurnCurrentIndex ] 
+        selectedCell.label = currentTurnCell.label
+        selectedCell.lifeTime = GLOBAL_CellLifeTime
+        selectedCell.color = currentTurnCell.color
 
-    //print board
-    POwO_PrintBoard()
+        //switch turns
+        GLOBAL_TurnCurrentIndex = (GLOBAL_TurnCurrentIndex+1) % GLOBAL_TurnArray.length
 
-    //check for winners
-    POwO_CheckWin()
+        //print board
+        POwO_PrintBoard()
+
+        //check for winners
+        POwO_CheckWin()
+    }
 }
 
 function POwO_PrintBoard()
 {
-    MainBoard.innerHTML = ""
+    POwO_PrintTurn()
 
+    MainBoard.innerHTML = ""
     for(let i = 0 ; i < GLOBAL_BoardH ; i++)
     {
         //make a new row
@@ -318,8 +343,10 @@ function POwO_CheckWin()
     let GetLabel = ""
 
     //check for horizontal
-    for(let i = 0 ; i < GLOBAL_BoardH ; i++) //y direction
+    for(let i = 0 ; i < GLOBAL_BoardH ; i++) //y direction, for every row
     {
+        WinProb = 0
+        GetLabel = ""
         for(let j = 0 ; j < GLOBAL_BoardW - 1; j++ ) //x direction
         {
 
@@ -329,7 +356,7 @@ function POwO_CheckWin()
             if (GLOBAL_CellArray[ip0].label === GLOBAL_CellArray[ip0 + 1].label && GLOBAL_CellArray[ip0].label !== "")
             {
                 WinProb++
-                GetLabel = GLOBAL_CellArray[ i * GLOBAL_BoardW + j ].label
+                GetLabel = GLOBAL_CellArray[ip0].label
             }
             else
             {
@@ -339,34 +366,122 @@ function POwO_CheckWin()
 
             if (WinProb >= GLOBAL_WinLength-1)
             {
-                console.log( GetLabel + " wins" )
+                POwO_PrintWin(GetLabel)
             }
         }
     }
 
-    /*
-    
-    winning qty
-    1 : j < GLOBAL_BoardW
-    2 : j < GLOBAL_BoardW - 1
-    3 : j < GLOABL_BoardW - 2
-
-    n : j < GLOBAL_BoardW - (winningQty-1)
-    
-    
-    
-    
-    
-    
-    */
-
     //check for vertical
+    for(let i = 0 ; i < GLOBAL_BoardW; i++) //going right
+    {
+        GetLabel = ""
+        WinProb = 0
+        for(let j = 0 ; j < GLOBAL_BoardH - 1; j++) //going down
+        {
+            let ip0 = j * GLOBAL_BoardW + i
+            let ip1 = (j+1) * GLOBAL_BoardW + i
+
+            //check if the cell beneath is the same as this one
+            if (GLOBAL_CellArray[ip0].label === GLOBAL_CellArray[ip1].label && GLOBAL_CellArray[ip0].label !== "")
+            {
+                WinProb++
+                GetLabel = GLOBAL_CellArray[ip0].label
+            }
+            else
+            {
+                GetLabel = ""
+                WinProb = 0
+            }
+
+            if (WinProb >= GLOBAL_WinLength-1)
+            {
+                POwO_PrintWin(GetLabel)
+            }
+        }
+    }
 
     //check for /
+    //WARNING THIS IS NOT WORKING
+    for(let i = 0 ; i < GLOBAL_BoardH - GLOBAL_WinLength ; i++) //for every row
+    {
+        GetLabel = ""
+        WinProb = 0
+        for(let j = GLOBAL_WinLength-1 ; j < GLOBAL_BoardW ; j++) //left to right
+        {
+            let ip0 = i * GLOBAL_BoardW + j
+            let ip1 = (i+1) * GLOBAL_BoardW + j - 1
+
+            //check if the cell beneath is the same as this one
+            if (GLOBAL_CellArray[ip0].label === GLOBAL_CellArray[ip1].label && GLOBAL_CellArray[ip0].label !== "")
+            {
+                WinProb++
+                GetLabel = GLOBAL_CellArray[ip0].label
+            }
+            else
+            {
+                GetLabel = ""
+                WinProb = 0
+            }
+
+            if (WinProb >= GLOBAL_WinLength-1)
+            {
+                POwO_PrintWin(GetLabel)
+            }
+        }
+    }
 
     //check for \
+    for(let i = 0 ; i < GLOBAL_BoardH - GLOBAL_WinLength ; i++) //for every row
+    {
+        GetLabel = ""
+        WinProb = 0
+        for(let j = 0 ; j < GLOBAL_BoardW - GLOBAL_WinLength ; j++) //left to right
+        {
+            let ip0 = i * GLOBAL_BoardW + j
+            let ip1 = (i+1) * GLOBAL_BoardW + j + 1
+
+            //check if the cell beneath is the same as this one
+            if (GLOBAL_CellArray[ip0].label === GLOBAL_CellArray[ip1].label && GLOBAL_CellArray[ip0].label !== "")
+            {
+                WinProb++
+                GetLabel = GLOBAL_CellArray[ip0].label
+            }
+            else
+            {
+                GetLabel = ""
+                WinProb = 0
+            }
+
+            if (WinProb >= GLOBAL_WinLength-1)
+            {
+                POwO_PrintWin(GetLabel)
+            }
+        }
+    }
 }
 
+function POwO_PrintWin(InLabel)
+{
+    StatusBoard.innerHTML = InLabel + "\u00A0WINS"
+}
+
+function POwO_PrintTurn()
+{
+    StatusBoard.innerHTML = ""
+
+    for(let i = 0 ; i < GLOBAL_TurnArray.length ; i++)
+    {
+        StatusBoard.appendChild( GLOBAL_TurnArray[(i + GLOBAL_TurnCurrentIndex) % GLOBAL_TurnArray.length ].classToHtmlDOM() )
+
+        if (i < GLOBAL_TurnArray.length - 1 )
+        {
+            let NewArrow = document.createElement("div")
+            NewArrow.innerHTML = "\u00A0\u00A0\u00A0>\u00A0\u00A0\u00A0"
+            NewArrow.style.fontSize = "64px"
+            StatusBoard.appendChild(NewArrow)
+        }
+    }
+}
 
 function POwO_GenerateBoard_Clean()
 {
@@ -377,10 +492,36 @@ function POwO_GenerateBoard_Clean()
     }    
 }
 
+function POwO_ConfigSettings()
+{
+    document.activeElement.blur();
+
+    //define players
+    let temp_PlayerArray_Pass1 = field_Players.value.split(/\r\n|\r|\n/)
+    let temp_PlayerArray_Pass2 = []
+    for(let i = 0 ; i < temp_PlayerArray_Pass1.length ; i++)
+    {
+        temp_PlayerArray_Pass2.push( temp_PlayerArray_Pass1[i].split(';') )
+    }
+    GLOBAL_TurnArray = []
+    for(let i = 0 ; i < temp_PlayerArray_Pass2.length ; i++)
+    {
+        GLOBAL_TurnArray.push( new COwOLL(temp_PlayerArray_Pass2[i][0],"",temp_PlayerArray_Pass2[i][1]) )
+    }
+
+    GLOBAL_BoardH = Number(field_BoardH.value)
+    GLOBAL_BoardW = Number(field_BoardW.value)
+    GLOBAL_CellLifeTime = Number(field_LifeTime.value)
+    GLOBAL_WinLength = Number(field_WinLen.value)
+
+    POwO_GenerateBoard_Clean()
+    POwO_PrintBoard()
+    POwO_PrintTurn()
+}
 
 POwO_GenerateBoard_Clean()
 POwO_PrintBoard()
-
+POwO_PrintTurn()
 
 
 </script>
