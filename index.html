@@ -185,7 +185,7 @@
 
     </style>
 </head>
-<body  style="font-family:Calibri, Consolas, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif;background-color: black;color:white">
+<body  style="font-family:Calibri, Consolas, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif;color:white">
     <div class="centerContainer">
         <div id="MainBoard"></div>
         <div style="height:100px"></div>
@@ -200,7 +200,7 @@
                 Board height <input type="number" id="field_BoardH" value="3"><br>
                 Winning Length <input type="number" id="field_WinLen" value="3"><br>
                 Cell Ocupation Duration <input type="number" id="field_LifeTime" value="6"><br>
-                <div class="button_long" onclick="POwO_ConfigSettings()">Config</div>
+                <div class="button_long" onclick="POwO_ConfigSettings()">Config / ResetBoard</div>
             </div>
         </div>
     </div>
@@ -245,8 +245,8 @@ class COwOLL
 
 var GLOBAL_CellArray = []
 var GLOBAL_CellLifeTime = 9
-var GLOBAL_BoardW = 5
-var GLOBAL_BoardH = 5
+var GLOBAL_BoardW = 3
+var GLOBAL_BoardH = 3
 var GLOBAL_TurnCurrentIndex = 0
 var GLOBAL_TurnArray = [ 
     new COwOLL("🍎","","rgba(255,192,0,0.5)") ,
@@ -400,63 +400,165 @@ function POwO_CheckWin()
         }
     }
 
+
     //check for /
-    //WARNING THIS IS NOT WORKING
-    for(let i = 0 ; i < GLOBAL_BoardH - GLOBAL_WinLength ; i++) //for every row
+    //top left part
+    for(let i = 0 ; i < GLOBAL_BoardW; i++) //start from the top row
     {
         GetLabel = ""
         WinProb = 0
-        for(let j = GLOBAL_WinLength-1 ; j < GLOBAL_BoardW ; j++) //left to right
+        let currentX = i
+        let currentY = 0
+        let JobDone = false
+        while
+        (
+            JobDone === false && WinProb < GLOBAL_WinLength-1 &&
+            0 <= currentX && currentX < GLOBAL_BoardW &&
+            0 <= currentY && currentY < GLOBAL_BoardH
+        )
         {
-            let ip0 = i * GLOBAL_BoardW + j
-            let ip1 = (i+1) * GLOBAL_BoardW + j - 1
-
-            //check if the cell beneath is the same as this one
-            if (GLOBAL_CellArray[ip0].label === GLOBAL_CellArray[ip1].label && GLOBAL_CellArray[ip0].label !== "")
+            //check if the cell at the bottom left is the same as the gotLabel
+            if(GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label === GetLabel && GetLabel !== "")
             {
                 WinProb++
-                GetLabel = GLOBAL_CellArray[ip0].label
             }
             else
             {
-                GetLabel = ""
+                GetLabel = GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label
                 WinProb = 0
             }
 
             if (WinProb >= GLOBAL_WinLength-1)
             {
                 POwO_PrintWin(GetLabel)
+                JobDone = true
+            } 
+
+            //move on to the next one
+            currentX--
+            currentY++
+        } 
+    }
+
+    //check for /
+    //bottom right part
+    for(let i = 0 ; i < GLOBAL_BoardH; i++) //start from the right most column
+    {
+        GetLabel = ""
+        WinProb = 0
+        let currentX = GLOBAL_BoardW-1
+        let currentY = i
+        let JobDone = false
+        while
+        (
+            JobDone === false && WinProb < GLOBAL_WinLength-1 &&
+            0 <= currentX && currentX < GLOBAL_BoardW &&
+            0 <= currentY && currentY < GLOBAL_BoardH
+        )
+        {
+            //check if the cell at the bottom left is the same as the gotLabel
+            if(GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label === GetLabel && GetLabel !== "")
+            {
+                WinProb++
             }
+            else
+            {
+                GetLabel = GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label
+                WinProb = 0
+            }
+
+            if (WinProb >= GLOBAL_WinLength-1)
+            {
+                POwO_PrintWin(GetLabel)
+                JobDone = true
+            }
+
+            //move on to the next one
+            currentX--
+            currentY++
         }
+
+         
     }
 
     //check for \
-    for(let i = 0 ; i < GLOBAL_BoardH - GLOBAL_WinLength ; i++) //for every row
+    //top right part
+    for(let i = 0 ; i < GLOBAL_BoardW; i++) //start from the top row
     {
         GetLabel = ""
         WinProb = 0
-        for(let j = 0 ; j < GLOBAL_BoardW - GLOBAL_WinLength ; j++) //left to right
+        let currentX = i
+        let currentY = 0
+        let JobDone = false
+        while
+        (
+            JobDone === false && WinProb < GLOBAL_WinLength-1 &&
+            0 <= currentX && currentX < GLOBAL_BoardW &&
+            0 <= currentY && currentY < GLOBAL_BoardH
+        )
         {
-            let ip0 = i * GLOBAL_BoardW + j
-            let ip1 = (i+1) * GLOBAL_BoardW + j + 1
-
-            //check if the cell beneath is the same as this one
-            if (GLOBAL_CellArray[ip0].label === GLOBAL_CellArray[ip1].label && GLOBAL_CellArray[ip0].label !== "")
+            //check if the cell at the bottom left is the same as the gotLabel
+            if(GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label === GetLabel && GetLabel !== "")
             {
                 WinProb++
-                GetLabel = GLOBAL_CellArray[ip0].label
             }
             else
             {
-                GetLabel = ""
+                GetLabel = GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label
                 WinProb = 0
             }
 
             if (WinProb >= GLOBAL_WinLength-1)
             {
                 POwO_PrintWin(GetLabel)
+                JobDone = true
+            } 
+
+            //move on to the next one
+            currentX++
+            currentY++
+        } 
+    }
+
+    //check for \
+    //bottom left part
+    for(let i = 0 ; i < GLOBAL_BoardH; i++) //start from the right most column
+    {
+        GetLabel = ""
+        WinProb = 0
+        let currentX = 0
+        let currentY = i
+        let JobDone = false
+        while
+        (
+            JobDone === false && WinProb < GLOBAL_WinLength-1 &&
+            0 <= currentX && currentX < GLOBAL_BoardW &&
+            0 <= currentY && currentY < GLOBAL_BoardH
+        )
+        {
+            //check if the cell at the bottom left is the same as the gotLabel
+            if(GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label === GetLabel && GetLabel !== "")
+            {
+                WinProb++
             }
+            else
+            {
+                GetLabel = GLOBAL_CellArray[currentY * GLOBAL_BoardW + currentX].label
+                WinProb = 0
+            }
+
+            if (WinProb >= GLOBAL_WinLength-1)
+            {
+                POwO_PrintWin(GetLabel)
+                JobDone = true
+            }
+
+            //move on to the next one
+            currentX++
+            currentY++
         }
+
+         
     }
 }
 
@@ -467,21 +569,45 @@ function POwO_PrintWin(InLabel)
 
 function POwO_PrintTurn()
 {
-    StatusBoard.innerHTML = ""
+    StatusBoard.innerHTML = "";
 
-    for(let i = 0 ; i < GLOBAL_TurnArray.length ; i++)
-    {
-        StatusBoard.appendChild( GLOBAL_TurnArray[(i + GLOBAL_TurnCurrentIndex) % GLOBAL_TurnArray.length ].classToHtmlDOM() )
+    //make centerbox
+    let NewBox = document.createElement("div");
+    NewBox.style.display = "flex";              // use flexbox
+    NewBox.style.flexDirection = "column";      // stack title and content vertically
+    NewBox.style.alignItems = "center";         // horizontally center children
+    NewBox.style.justifyContent = "center";     // vertically center if needed
+    StatusBoard.appendChild(NewBox);
 
-        if (i < GLOBAL_TurnArray.length - 1 )
-        {
-            let NewArrow = document.createElement("div")
-            NewArrow.innerHTML = "\u00A0\u00A0\u00A0>\u00A0\u00A0\u00A0"
-            NewArrow.style.fontSize = "64px"
-            StatusBoard.appendChild(NewArrow)
+    //add title
+    let NewTitle = document.createElement("div");
+    NewTitle.innerHTML = "Who's turn ?";
+    NewTitle.style.fontSize = "25px";
+    NewTitle.style.marginBottom = "10px";
+    NewBox.appendChild(NewTitle);
+
+    //add content
+    let NewContentTurn = document.createElement("div");
+    NewContentTurn.style.display = "flex";      
+    NewContentTurn.style.alignItems = "center"; 
+    NewContentTurn.style.justifyContent = "center"; 
+
+    for (let i = 0; i < GLOBAL_TurnArray.length; i++) {
+        NewContentTurn.appendChild(
+            GLOBAL_TurnArray[(i + GLOBAL_TurnCurrentIndex) % GLOBAL_TurnArray.length].classToHtmlDOM()
+        );
+
+        if (i < GLOBAL_TurnArray.length - 1) {
+            let NewArrow = document.createElement("div");
+            NewArrow.innerHTML = "\u00A0\u00A0\u00A0>\u00A0\u00A0\u00A0";
+            NewArrow.style.fontSize = "64px";
+            NewContentTurn.appendChild(NewArrow);
         }
     }
+
+    NewBox.appendChild(NewContentTurn);
 }
+
 
 function POwO_GenerateBoard_Clean()
 {
