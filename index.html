@@ -161,8 +161,8 @@
 
         textarea
         {
-            width:150px;
-            height:64px;
+            width:532px;
+            height:100px;
             
             background-color: transparent;
             color:#666;
@@ -185,21 +185,31 @@
 
     </style>
 </head>
-<body  style="font-family:Calibri, Consolas, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif;color:white">
+<body  style="font-family:Calibri, Consolas, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif;color:white;">
     <div class="centerContainer">
         <div id="MainBoard"></div>
-        <div style="height:100px"></div>
+        <div style="height:50px"></div>
         <div class="centerRow" style="font-size: 64px;" id="StatusBoard"></div>
-        <div style="height:100px"></div>
+        <div style="height:50px"></div>
         <div class="centerRow">
             <div class="settingsBox">
-                <b style="font-size: 25px;">Settings</b><br><br>
-                Players <br><textarea id="field_Players">🍎;rgba(255,192,0,0.5)
-😺;rgba(0,255,255,0.5)</textarea><br><br>
-                Board width <input type="number" id="field_BoardW" value="3"><br>
-                Board height <input type="number" id="field_BoardH" value="3"><br>
-                Winning Length <input type="number" id="field_WinLen" value="3"><br>
-                Cell Ocupation Duration <input type="number" id="field_LifeTime" value="6"><br>
+                <b style="font-size: 25px;">Settings 🔧⚙️</b><br>
+                <br>
+                <br>
+                Players : <br><textarea id="field_Players">⭕;rgba(255,192,0,0.25)
+❌;rgba(0,255,255,0.25)</textarea><br>
+                <div class="centerRow" >
+                    <div class="button_long" onclick="POwO_GeneratePlayers(2)">Random 2 Players Preset</div>
+                    <div class="button_long" onclick="POwO_GeneratePlayers(3)">Random 3 Players Preset</div>
+                </div>
+                <br>
+                <br>
+                Board width : <input type="number" id="field_BoardW" value="3"><br>
+                Board height : <input type="number" id="field_BoardH" value="3"><br>
+                Winning Length : <input type="number" id="field_WinLen" value="3"><br>
+                Cell Ocupation Duration : <input type="number" id="field_LifeTime" value="6"><br>
+                <br>
+                <br>
                 <div class="button_long" onclick="POwO_ConfigSettings()">Config / ResetBoard</div>
             </div>
         </div>
@@ -244,15 +254,16 @@ class COwOLL
 
 
 var GLOBAL_CellArray = []
-var GLOBAL_CellLifeTime = 9
+var GLOBAL_CellLifeTime = 6
 var GLOBAL_BoardW = 3
 var GLOBAL_BoardH = 3
 var GLOBAL_TurnCurrentIndex = 0
 var GLOBAL_TurnArray = [ 
-    new COwOLL("🍎","","rgba(255,192,0,0.5)") ,
-    new COwOLL("😺","","rgba(0,255,255,0.5)")
+    new COwOLL("⭕","","rgba(255,192,0,0.25)") ,
+    new COwOLL("❌","","rgba(0,255,255,0.25)")
 ]
 var GLOBAL_WinLength = 3
+var GLOBAL_EmptyCellColor = "rgba(32,32,32,1)"
 
 const MainBoard = POwO_docgetel("MainBoard")
 const StatusBoard = POwO_docgetel("StatusBoard")
@@ -280,8 +291,8 @@ function POwO_OnCellClick(InX, InY)
         if (GLOBAL_CellArray[i].lifeTime <= 0)
         {
             GLOBAL_CellArray[i].label = ""
-            GLOBAL_CellArray[i].lifeTime = 0
-            GLOBAL_CellArray[i].color = "rgba(16,16,16,1)"
+            GLOBAL_CellArray[i].lifeTime = ""
+            GLOBAL_CellArray[i].color = GLOBAL_EmptyCellColor
         }
     }
 
@@ -310,7 +321,10 @@ function POwO_PrintBoard()
 {
     POwO_PrintTurn()
 
+    //clear the board
     MainBoard.innerHTML = ""
+
+
     for(let i = 0 ; i < GLOBAL_BoardH ; i++)
     {
         //make a new row
@@ -599,7 +613,7 @@ function POwO_PrintTurn()
 
         if (i < GLOBAL_TurnArray.length - 1) {
             let NewArrow = document.createElement("div");
-            NewArrow.innerHTML = "\u00A0\u00A0\u00A0>\u00A0\u00A0\u00A0";
+            NewArrow.innerHTML = "\u00A0\u00A0→\u00A0\u00A0";
             NewArrow.style.fontSize = "64px";
             NewContentTurn.appendChild(NewArrow);
         }
@@ -614,7 +628,7 @@ function POwO_GenerateBoard_Clean()
     GLOBAL_CellArray = []
     for(let i = 0 ; i < GLOBAL_BoardH * GLOBAL_BoardW ; i++)
     {
-        GLOBAL_CellArray.push(new COwOLL("",0,"rgba(16,16,16,1)"))
+        GLOBAL_CellArray.push(new COwOLL("","",GLOBAL_EmptyCellColor))
     }    
 }
 
@@ -643,6 +657,53 @@ function POwO_ConfigSettings()
     POwO_GenerateBoard_Clean()
     POwO_PrintBoard()
     POwO_PrintTurn()
+}
+
+var GLOBAL_PresetGeneratorIndex = [0,0]
+function POwO_GeneratePlayers(PlayerCount)
+{
+    if (PlayerCount === 2)
+    {
+        let PresetList_P2 =
+        [
+            "⭕;rgba(255,192,0,0.25)\n❌;rgba(0,255,255,0.25)",
+            "🔴;rgba(255,0,0,0.25)\n🟢;rgba(0,255,0,0.25)",
+            "🥐;rgba(255,128,0,0.25)\n🧀;rgba(255,192,128,0.25)",
+            "😺;rgba(255,128,0,0.25)\n🐀;rgba(128,128,128,0.25)",
+
+            "🍁;rgba(128,0,0,0.25)\n🍀;rgba(0,128,0,0.25)",
+            "🦋;rgba(64,64,192,0.25)\n🐝;rgba(192,128,0,0.25)",
+            "🔥;rgba(128,0,0,0.25)\n💧;rgba(0,128,128,0.25)",
+            "🌝;rgba(128,64,0,0.25)\n🌚;rgba(64,64,128,0.25)"
+        ]
+
+        GLOBAL_PresetGeneratorIndex[0] = (GLOBAL_PresetGeneratorIndex[0] + 1) % PresetList_P2.length;
+        field_Players.value = PresetList_P2[GLOBAL_PresetGeneratorIndex[0]]
+    }
+    else if (PlayerCount === 3)
+    {
+        let PresetList_P3 = 
+        [
+            "🔴;rgba(128,0,0,0.25)\n🟢;rgba(0,128,0,0.25)\n🔵;rgba(0,0,128,0.25)",
+            "🌻;rgba(128,64,0,0.25)\n🌸;rgba(128,64,64,0.25)\n🪻;rgba(64,0,128,0.25)",
+            "✂️;rgba(128,0,0,0.25)\n🪨;rgba(48,48,48,0.25)\n📃;rgba(255,255,255,0.4)",
+            "💡;rgba(128,64,0,0.25)\n🔦;rgba(64,64,64,0.125)\n⚡;rgba(255,192,0,0.25)",
+
+            "🥐;rgba(255,128,0,0.25)\n🥪;rgba(255,192,128,0.25)\n🍵;rgba(0,48,48,0.25)",
+            "🌞;rgba(128,64,0,0.25)\n☂️;rgba(64,0,128,0.25)\n☁️;rgba(255,255,255,0.4)",
+            "🐢;rgba(0,128,0,0.25)\n🐰;rgba(255,255,255,0.4)\n🦊;rgba(128,64,0,0.25)",
+            "🚗;rgba(128,0,0,0.25)\n⛵;rgba(0,64,128,0.25)\n✈️;rgba(64,128,128,0.25)"
+        ]
+
+        GLOBAL_PresetGeneratorIndex[1] = (GLOBAL_PresetGeneratorIndex[1] + 1)% PresetList_P3.length;
+        field_Players.value = PresetList_P3[GLOBAL_PresetGeneratorIndex[1]]
+    }
+    else
+    {
+        console.log(PlayerCount)
+    }
+
+    POwO_ConfigSettings();
 }
 
 POwO_GenerateBoard_Clean()
